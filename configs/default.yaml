@@ -1,0 +1,18 @@
+dataset_root: "./data"
+
+extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".bmp"
+    - ".tif"
+    - ".tiff"
+
+
+
+recursive: true
+
+log_level: "INFO"
+
+experiment_name: null
+outputs: "./outputs"
