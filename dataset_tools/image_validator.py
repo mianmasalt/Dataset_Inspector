@@ -1,60 +1,49 @@
-from pathlib import Path
 import logging
+from pathlib import Path
 
-from PIL import Image,UnidentifiedImageError
+from PIL import Image
 
-from .exceptions import ImageValidationError, DatasetPathError
 from .records import ImageRecord
 
-logger=logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
+
 
 class ImageValidator:
-    """Verify candidate images with Pillow and collect per-file results.
+    """Verify candidate images with Pillow and collect per-file results."""
 
-    Attributes:
-        images_detail (list[ImageRecord]): Images that passed verification
-            and decoding during the latest run.
-        broken_images (list[ImageRecord]): Failure records for the latest run.
-    """
-  
-
-    def validate_image(file : str | Path) -> ImageRecord:
-        """Reset past results, verify each image, and decode its first frame.
+    def validate_image(self, file: str | Path) -> ImageRecord:
+        """Verify the image, and decode its first frame.
 
         Pillow requires reopening the file after verify() to load pixel data.
         The current size calculation stores Byte in the size_bytes field.
 
         Returns:
-            tuple[list[ImageRecord], list[ImageRecord]]: Successful records
-                followed by failure records, each in input order.
-
-        Raises:
-            TypeError: If files is None or the error handler tries to create
-                a failure record without its required path.
+            The detail of image by ImageRecord
         """
-        file=Path(file)
-        size_bytes=None
+        file = Path(file)
+        size_bytes = None
+
         try:
+            size_bytes = Path(file).stat().st_size
+
             with Image.open(file) as img:
-                width,height=img.size
-                image_format=img.format
-                mode=img.mode
-                size_bytes=Path(file).stat().st_size
+                width, height = img.size
+                image_format = img.format
+                mode = img.mode
                 img.verify()
-        
+
             with Image.open(file) as img:
                 img.load()
 
-            image_detail=ImageRecord(path=str(file),format=image_format,
-                                        width=width,height=height,
-                                        mode=mode,
-                                        size_bytes=size_bytes,
-                                        valid=True)
-        
-            return image_detail
+            return ImageRecord(
+                path=str(file),
+                format=image_format,
+                width=width,
+                height=height,
+                mode=mode,
+                size_bytes=size_bytes,
+                valid=True,
+            )
 
-        except(OSError,SyntaxError,ValueError,Image.DecompressionBombError) as e:
-            return ImageRecord(path=str(file),size_bytes=size_bytes,error=str(e))
-        
-       
-            
+        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
+            return ImageRecord(path=str(file), size_bytes=size_bytes, error=str(e))
