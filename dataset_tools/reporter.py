@@ -1,10 +1,11 @@
 import csv
 import json
-
-from pathlib import Path
 from collections import Counter
-from dataclasses import asdict,fields
+from dataclasses import asdict, fields
+from pathlib import Path
+
 from .records import ImageRecord
+
 
 class DatasetReporter:
     """Collect image records and produce detail and summary CSV reports.
@@ -14,9 +15,8 @@ class DatasetReporter:
         records (list[ImageRecord]): All records in insertion order, including
             unsuccessful inspections.
     """
-   
 
-    def __init__(self,output_dir : str | Path) -> None:
+    def __init__(self, output_dir: str | Path) -> None:
         """Create the report directory and initialize an empty collection.
 
         Args:
@@ -26,19 +26,18 @@ class DatasetReporter:
         Raises:
             OSError: If the directory cannot be created or is a file.
         """
-        self.output_dir=Path(output_dir)
-        self.output_dir.mkdir(parents=True,exist_ok=True)
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        self.records:list[ImageRecord] = []
+        self.records: list[ImageRecord] = []
 
-    def add_record(self,record : ImageRecord) -> None:
+    def add_record(self, record: ImageRecord) -> None:
         """Append an inspection result without copying or deduplicating it.
 
         Args:
             record (ImageRecord): A successful or failed inspection.
         """
         self.records.append(record)
-
 
     def generate_summary(self) -> dict:
         """Summarize all records and group valid images by format and pixel count.
@@ -53,24 +52,31 @@ class DatasetReporter:
         Raises:
             TypeError: If a record marked valid lacks a width or height.
         """
-        
-        valid_records=[record for record in self.records if record.valid]
-        total=len(self.records)
-        valid_count=len(valid_records)
-        invalid_count=total- valid_count
-    
-        format_counts=Counter(record.format for record in valid_records)
-    
-        resolution_counts=Counter(f"{record.width}x{record.height}" for record in valid_records)
-    
-        total_bytes=sum(record.size_bytes or 0 for record in self.records)
-    
-        summary={"total":total,"valid":valid_count,"invalid":invalid_count,
-                "valid_rate":(round(valid_count/total,4) if total else None),
-                "known_size_bytes":total_bytes,"format_counts":dict(format_counts),
-                "resolution_counts":dict(resolution_counts)}
+
+        valid_records = [record for record in self.records if record.valid]
+        total = len(self.records)
+        valid_count = len(valid_records)
+        invalid_count = total - valid_count
+
+        format_counts = Counter(record.format for record in valid_records)
+
+        resolution_counts = Counter(
+            f"{record.width}x{record.height}" for record in valid_records
+        )
+
+        total_bytes = sum(record.size_bytes or 0 for record in self.records)
+
+        summary = {
+            "total": total,
+            "valid": valid_count,
+            "invalid": invalid_count,
+            "valid_rate": (round(valid_count / total, 4) if total else None),
+            "known_size_bytes": total_bytes,
+            "format_counts": dict(format_counts),
+            "resolution_counts": dict(resolution_counts),
+        }
         return summary
-    
+
     def save_csv(self) -> Path:
         """Write images_details.csv in UTF-8 with a BOM.
 
@@ -78,41 +84,29 @@ class DatasetReporter:
         follow insertion order and use the field order of ImageRecord.
 
         Returns:
-            Path: Paths to the detail file
-    
+            Path: The storage path of csv.
+
         Raises:
             OSError: If a report cannot be opened or written.
             TypeError: If a valid record lacks image dimensions.
-            AttributeError: The current summary writer treats dictionary keys
-                as rows and fails after writing the detail file.
         """
-        csv_path=self.output_dir/"images_details.csv"
-       
+        csv_path = self.output_dir / "images_details.csv"
 
-        field_names_record=[item.name for item in fields(ImageRecord)]
+        field_names_record = [item.name for item in fields(ImageRecord)]
 
-        with csv_path.open("w",newline="",encoding="utf-8-sig") as file:
-            writer=csv.DictWriter(file,fieldnames=field_names_record)
+        with csv_path.open("w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.DictWriter(file, fieldnames=field_names_record)
             writer.writeheader()
             writer.writerows(asdict(record) for record in self.records)
 
         return csv_path
 
     def save_json(self) -> Path:
-        """Export the dataset summary to JSON
-        """
-        summary_path=self.output_dir / "summary.json"
-        summary=self.generate_summary()
+        """Export the dataset summary to JSON"""
+        summary_path = self.output_dir / "summary.json"
+        summary = self.generate_summary()
 
-        with summary_path.open("w",encoding="utf-8") as file :
-            json.dump(summary,file,indent=4,ensure_ascii=False)
-
+        with summary_path.open("w", encoding="utf-8") as file:
+            json.dump(summary, file, indent=4, ensure_ascii=False)
 
         return summary_path
-
-
-
-
-
-
-        
