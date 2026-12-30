@@ -11,6 +11,17 @@ logger = logging.getLogger(__name__)
 class ImageValidator:
     """Verify candidate images with Pillow and collect per-file results."""
 
+    FORMAT_MAPPING = {
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".png": "PNG",
+    ".bmp": "BMP",
+    ".tif": "TIFF",
+    ".tiff": "TIFF",
+    ".gif": "GIF",
+    ".webp": "WEBP",
+}
+
     def validate_image(self, file: str | Path) -> ImageRecord:
         """Verify the image, and decode its first frame.
 
@@ -28,7 +39,9 @@ class ImageValidator:
 
             with Image.open(file) as img:
                 width, height = img.size
+                imgae_extension=file.suffix.lower()
                 image_format = img.format
+                image_format_match=(image_format==self.FORMAT_MAPPING[imgae_extension])
                 mode = img.mode
                 img.verify()
 
@@ -37,7 +50,9 @@ class ImageValidator:
 
             return ImageRecord(
                 path=str(file),
+                extension=imgae_extension,
                 format=image_format,
+                format_match=image_format_match,
                 width=width,
                 height=height,
                 mode=mode,

@@ -23,7 +23,7 @@ def run_inspection(
     """
 
     scanner = DatasetScanner(
-        root=config["dataset"],
+        root=config["dataset_root"],
         extensions=config["extensions"],
         recursive=config["recursive"],
     )
