@@ -30,7 +30,7 @@ def load_yaml(config_path: str | Path):
     Raises:
         OSError: If the file cannot be opened or read.
         yaml.YAMLError: If the document cannot be parsed with safe_load.
-        ValueError: If the top-level value is neither a mapping nor null.
+        TypeError: If the top-level value is neither a mapping nor null.
     """
     with open(config_path, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
@@ -157,20 +157,21 @@ def validate_config(config):
 
 
 def get_config():
-    """Merge inspection settings and create the experiment directory.
+    """Merge and validate inspection settings.
 
     Command-line options override YAML values, which override built-in defaults.
-    A null experiment name is replaced with a timestamp. Relative dataset paths
-    start at the project root, while relative output paths start at the current
-    working directory.
+    A null experiment name is replaced with a timestamp. For dataset_root,
+    expand a leading tilde and interpret relative paths from the project root.
 
     Returns:
-        dict: Validated settings with dataset_root and outputs as strings.
-            The outputs path includes the experiment name.
+        dict: Validated settings with an absolute dataset_root. The outputs
+            directory and experiment_name remain separate settings.
 
     Raises:
-        OSError: If reading the configuration or creating the directory fails.
+        SystemExit: If help is requested or the arguments are invalid.
+        OSError: If the configuration file cannot be opened or read.
         yaml.YAMLError: If the YAML file cannot be parsed.
+        TypeError: If the top-level YAML value is neither a mapping nor null.
         DatasetPathError: If the dataset root setting is invalid.
         OutputsPathError: If the output path or experiment name is invalid.
         ValueError: If the configuration has unknown keys or invalid values.
@@ -209,23 +210,15 @@ def get_config():
 
 
 def save_config(config, path: Path) -> None:
-    """Save the effective settings, overwriting final_config.yaml if it exists.
+    """Write the effective settings to final_config.yaml, overwriting it if present.
 
     Args:
-        config (dict): Settings whose outputs entry points to the existing
-            experiment directory. The saved path includes the experiment name.
-        path(Path): The outputting path of this configuration.
+        config (dict): Settings to serialize as UTF-8 YAML.
+        path (Path): Existing experiment directory for the file.
 
     Raises:
         OSError: If the configuration file cannot be opened or written.
         yaml.YAMLError: If the settings cannot be serialized as safe YAML.
     """
-    try:
-        with open(path / "final_config.yaml", "w", encoding="utf-8") as file:
-            yaml.safe_dump(config, file, allow_unicode=True, sort_keys=False)
-
-    except yaml.YAMLError:
-        print("The configuration cannot be serialized as safe YAML")
-
-    except OSError:
-        print("This configuration file cannot be opened or written")
+    with open(path / "final_config.yaml", "w", encoding="utf-8") as file:
+        yaml.safe_dump(config, file, allow_unicode=True, sort_keys=False)

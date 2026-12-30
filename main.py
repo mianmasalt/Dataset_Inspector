@@ -10,6 +10,19 @@ from logging_config import setup_logging
 
 
 def create_run_dir(output_dir: Path | str, experiment_name: str) -> Path:
+    """Create a new experiment directory and any missing parent directories.
+
+    Args:
+        output_dir (Path | str): Base output directory. Relative paths start
+            at the current working directory.
+        experiment_name (str): Name of the experiment subdirectory.
+
+    Returns:
+        Path: Path to the newly created experiment directory.
+
+    Raises:
+        OutputsPathError: If the directory already exists or cannot be created.
+    """
     run_dir = Path(output_dir).expanduser() / experiment_name
 
     try:
@@ -27,10 +40,11 @@ def create_run_dir(output_dir: Path | str, experiment_name: str) -> Path:
 
 
 def main() -> None:
-    """Run the command-line inspection and export its settings and CSV reports.
+    """Run the inspection and save its settings, CSV details, and JSON summary.
 
-    After logging is configured, record the final status and elapsed time even
-    if scanning, validation, or export fails. Exceptions propagate to the caller.
+    Create a new experiment directory and configure logging before saving
+    the settings. Log the final status and elapsed time even if saving the
+    settings or running the inspection fails. Exceptions propagate to the caller.
     """
 
     config = get_config()

@@ -10,16 +10,25 @@ logger = logging.getLogger(__name__)
 
 
 def run_inspection(
-    config: dict[str:Any],
+    config: dict[str,Any],
     output_dir: str | Path,
 ) -> None:
-    """Run the dataset inspection pipeline.
-    Args:
-        config:Validated inspection configuration.
-        output_dir:Directory for inspection reports.
+    """Scan the dataset and write per-file CSV details and a JSON summary.
 
-    Returns:
-        A dictionary containing dataset statistics.
+    Log a warning for each invalid image, keep its CSV row, and count it
+    in the summary.
+
+    Args:
+        config (dict[str, Any]): Scan settings with dataset_root, extensions,
+            and recursive.
+        output_dir (str | Path): Directory for images_details.csv and
+            summary.json. Missing directories are created as needed.
+
+    Raises:
+        KeyError: If a required scan setting is missing.
+        DatasetPathError: If the dataset root is missing or is not a directory.
+        OSError: If scanning, creating the report directory, or writing a
+            report fails.
     """
 
     scanner = DatasetScanner(

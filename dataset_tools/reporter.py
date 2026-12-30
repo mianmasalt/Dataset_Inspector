@@ -8,7 +8,7 @@ from .records import ImageRecord
 
 
 class DatasetReporter:
-    """Collect image records and produce detail and summary CSV reports.
+    """Collect image records and write a CSV detail report and a JSON summary.
 
     Attributes:
         output_dir (Path): Directory used for both reports.
@@ -40,17 +40,14 @@ class DatasetReporter:
         self.records.append(record)
 
     def generate_summary(self) -> dict:
-        """Summarize all records and group valid images by format and pixel count.
+        """Summarize all records and group valid images by format and resolution.
 
         Returns:
             dict: Total, valid, and invalid counts plus valid_rate, a fraction
                 rounded to four decimal places or None for an empty collection.
-                known_size_bytes sums all available size_bytes values without
-                unit conversion. format_counts uses Pillow format names and
-                resolution_counts uses width times height as its key.
-
-        Raises:
-            TypeError: If a record marked valid lacks a width or height.
+                known_size_bytes includes all known file sizes, even for invalid
+                images. For valid images, format_counts uses Pillow format names
+                and resolution_counts uses strings such as "1920x1080".
         """
 
         valid_records = [record for record in self.records if record.valid]
@@ -80,15 +77,14 @@ class DatasetReporter:
     def save_csv(self) -> Path:
         """Write images_details.csv in UTF-8 with a BOM.
 
-        Files are opened in overwrite mode without a header row. Detail rows
-        follow insertion order and use the field order of ImageRecord.
+        Overwrite the file with a header in ImageRecord field order, followed
+        by one row per record in insertion order, including invalid images.
 
         Returns:
-            Path: The storage path of csv.
+            Path: Path to the CSV detail report.
 
         Raises:
-            OSError: If a report cannot be opened or written.
-            TypeError: If a valid record lacks image dimensions.
+            OSError: If the CSV file cannot be opened or written.
         """
         csv_path = self.output_dir / "images_details.csv"
 
@@ -102,7 +98,14 @@ class DatasetReporter:
         return csv_path
 
     def save_json(self) -> Path:
-        """Export the dataset summary to JSON"""
+        """Write the dataset summary to summary.json in UTF-8, overwriting it.
+
+        Returns:
+            Path: Path to the JSON summary.
+
+        Raises:
+            OSError: If the JSON file cannot be opened or written.
+        """
         summary_path = self.output_dir / "summary.json"
         summary = self.generate_summary()
 
