@@ -71,16 +71,15 @@ class DatasetReporter:
                 "resolution_counts":dict(resolution_counts)}
         return summary
     
-    def save_csv(self) -> tuple[Path,Path]:
-        """Write images_details.csv and summary.csv in UTF-8 with a BOM.
+    def save_csv(self) -> Path:
+        """Write images_details.csv in UTF-8 with a BOM.
 
         Files are opened in overwrite mode without a header row. Detail rows
         follow insertion order and use the field order of ImageRecord.
 
         Returns:
-            tuple[Path, Path]: Paths to the detail and summary files, in order,
-                if both writes succeed.
-
+            Path: Paths to the detail file
+    
         Raises:
             OSError: If a report cannot be opened or written.
             TypeError: If a valid record lacks image dimensions.
@@ -88,24 +87,28 @@ class DatasetReporter:
                 as rows and fails after writing the detail file.
         """
         csv_path=self.output_dir/"images_details.csv"
-        summary_path=self.output_dir/"summary.csv"
+       
 
-        filed_names_record=[item.name for item in fields(ImageRecord)]
-
-        summary=self.generate_summary()
-        filed_names_summary=list(summary.keys())
+        field_names_record=[item.name for item in fields(ImageRecord)]
 
         with csv_path.open("w",newline="",encoding="utf-8-sig") as file:
-            writer=csv.DictWriter(file,fieldnames=filed_names_record)
+            writer=csv.DictWriter(file,fieldnames=field_names_record)
+            writer.writeheader()
             writer.writerows(asdict(record) for record in self.records)
 
-        with summary_path.open("w",newline="",encoding="utf-8-sig") as file:
-             writer=csv.DictWriter(file,fieldnames=filed_names_summary)
-             writer.writerow(summary)
+        return csv_path
 
-        return csv_path,summary_path
+    def save_json(self) -> Path:
+        """Export the dataset summary to JSON
+        """
+        summary_path=self.output_dir / "summary.json"
+        summary=self.generate_summary()
 
-   
+        with summary_path.open("w",encoding="utf-8") as file :
+            json.dump(summary,file,indent=4,ensure_ascii=False)
+
+
+        return summary_path
 
 
 

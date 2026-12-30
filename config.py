@@ -13,7 +13,7 @@ DEFAULT_CONFIG={
     "experiment_name": None
 }
 
-def load_yaml(config_path):
+def load_yaml(config_path: str | Path):
     """Read a UTF-8 YAML configuration file.
 
     Args:
@@ -38,7 +38,7 @@ def load_yaml(config_path):
 
     return config 
 
-def parse_args():
+def parse_args() -> argparse.Namespace:
     """Parse the configuration path and overrides from the command line.
 
     Returns:
@@ -85,8 +85,8 @@ def parse_args():
     )
     parser.add_argument(
         "--recursive",
-        action="store_true",
-        default=argparse.BooleanOptionalAction,
+        action=argparse.BooleanOptionalAction,
+        default=argparse.SUPPRESS,
         help="Whether to scan directories recursively"
     )
     parser.add_argument(
@@ -184,16 +184,12 @@ def get_config():
     if not dataset_root.is_absolute():
         dataset_root=BASE_DIR/dataset_root
 
-    output_dir = Path(config["outputs"]).expanduser() / config["experiment_name"]
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     config.update({
         "dataset_root": str(dataset_root),
-        "outputs": str(output_dir),
     })
     return config
 
-def save_config(config):
+def save_config(config,path:Path)->None:
     """Save the effective settings, overwriting final_config.yaml if it exists.
 
     Args:
@@ -204,6 +200,6 @@ def save_config(config):
         OSError: If the configuration file cannot be opened or written.
         yaml.YAMLError: If the settings cannot be serialized as safe YAML.
     """
-    save_path = Path(config["outputs"])
-    with open(save_path/"final_config.yaml","w",encoding="utf-8") as file:
+    
+    with open(path/"final_config.yaml","w",encoding="utf-8") as file:
         yaml.safe_dump(config,file,allow_unicode=True,sort_keys=False)

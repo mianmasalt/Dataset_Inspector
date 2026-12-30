@@ -1,7 +1,7 @@
 from pathlib import Path
 from dataset_tools.scanner import DatasetScanner
 from dataset_tools.exceptions import DatasetInspectorError
-from dataset_tools.ImageValidator import ImageValidator
+from dataset_tools.image_validator import ImageValidator
 from dataset_tools.reporter import DatasetReporter
 import logging
 from logging_config import setup_logging
@@ -10,7 +10,13 @@ import time
 from config import get_config,save_config
 
 
-def main():
+
+def run_dir(output_dir:Path|str,experiment_name:str)->Path:
+    run_dir=Path(output_dir)/experiment_name
+    run_dir.mkdir(parents=True,exist_ok=False)
+    return run_dir
+
+def main() -> None:
     """Run the command-line inspection and export its settings and CSV reports.
 
     After logging is configured, record the final status and elapsed time even
@@ -19,8 +25,9 @@ def main():
 
     config=get_config()
 
-    
-    setup_logging(Path(config["outputs"]), config["experiment_name"], config["log_level"])
+    save_path=run_dir(config["outputs"],config["experiment_name"])
+
+    setup_logging(save_path, config["experiment_name"], config["log_level"])
 
     logger=logging.getLogger(__name__)
 
@@ -41,28 +48,28 @@ def main():
     try:
         scanner = DatasetScanner(config["dataset_root"], config["extensions"],config["recursive"])
     
-        images_files=scanner.scan_images()
+        image_files=scanner.scan_images()
 
-        validator = ImageValidator(images_files)
-        images_detail,broken_images=validator.validate_image()
+        validator = ImageValidator()
+        reporter=DatasetReporter(save_path)
 
-        valid_count=len(images_detail)
-        invalid_count=len(broken_images)
+        valid_count=0
+        invalid_count=0
 
-        reporter=DatasetReporter(config["outputs"])
-        for img in images_detail:
-            reporter.add_record(img)
+        for file in image_files:
+            record=validator.validate_image(file)
+            reporter.add_record(record)
+            if record.valid:
+                valid_count += 1
+            else:
+                invalid_count += 1
 
-        for bro in broken_images:
-            reporter.add_record(bro)
-
-
-       
-
-        save_config(config)
+        save_config(config,save_path)
         reporter.save_csv()
-        status="Success"
+        reporter.save_json()
         
+        status="Success"
+
         logger.info("Dataset inspection completed.")
         logger.info("Valid: %d", valid_count)
         logger.info("Invalid: %d", invalid_count)
@@ -77,12 +84,12 @@ def main():
         raise
 
     finally:
-        elasped_time=time.perf_counter()-start_time
+        elapsed_time=time.perf_counter()-start_time
 
         logger.info("="*80)
         logger.info("EXECUTION FINISHED AT %s",datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
         logger.info("Status:%s",status)
-        logger.info("Duration: %.2f seconds",elasped_time)
+        logger.info("Duration: %.2f seconds",elapsed_time)
         logger.info("="*80)
         logger.info("")
 
