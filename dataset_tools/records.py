@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class ImageRecord:
     """Store the inspection result for one image file.
@@ -14,15 +15,14 @@ class ImageRecord:
         valid: Whether the file passed verification and decoding.
         error: Failure message, or an empty string when no error was recorded.
     """
-    path:str
 
-    format:str | None =None
-    width:int | None=None
-    height:int | None=None
-    mode:str | None=None
-    size_bytes:int | None=None
+    path: str
 
-    valid: bool =False
-    error: str=""
+    format: str | None = None
+    width: int | None = None
+    height: int | None = None
+    mode: str | None = None
+    size_bytes: int | None = None
 
-
+    valid: bool = False
+    error: str = ""

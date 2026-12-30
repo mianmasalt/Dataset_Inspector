@@ -1,9 +1,8 @@
 import logging
-from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
 
-def setup_logging(output_dir,log_name,log_level="INFO"):
+def setup_logging(output_dir, log_name, log_level="INFO"):
     """Configure console and rotating file logs for an inspection.
 
     Each log file has a 5 MiB rotation threshold and up to three backups.
@@ -23,10 +22,16 @@ def setup_logging(output_dir,log_name,log_level="INFO"):
     # Create a rotating file handler
     logging.basicConfig(
         level=getattr(logging, log_level),
-        format = ("%(asctime)s | %(levelname)s | %(name)s | %(message)s"),
+        format=("%(asctime)s | %(levelname)s | %(name)s | %(message)s"),
         datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=[logging.StreamHandler(), 
-                RotatingFileHandler(output_dir / f"{log_name}.log", 
-                                    maxBytes=5 * 1024 * 1024, backupCount=3,encoding='utf-8')]    
+        handlers=[
+            logging.StreamHandler(),
+            RotatingFileHandler(
+                output_dir / f"{log_name}.log",
+                maxBytes=5 * 1024 * 1024,
+                backupCount=3,
+                encoding="utf-8",
+            ),
+        ],
     )
     logging.getLogger("PIL").setLevel(logging.WARNING)
