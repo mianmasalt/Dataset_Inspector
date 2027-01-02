@@ -1,5 +1,5 @@
-from PIL import Image
 import pytest
+from PIL import Image
 
 from dataset_tools.image_validator import ImageValidator
 
@@ -29,7 +29,7 @@ def test_valid_image(tmp_path):
 
 
 def test_format_mismatch(tmp_path):
-    path = tmp_path / "001.jpg"
+    path = tmp_path / "001.png"
 
     image = Image.new("RGB", (100, 100))
 
@@ -40,9 +40,26 @@ def test_format_mismatch(tmp_path):
     record = validator.validate_image(path)
 
     assert record.valid is True
-    assert record.extension == ".jpg"
+    assert record.extension == ".png"
     assert record.format == "JPEG"
-    assert record.format_match is True
+    assert record.format_match is False
+    assert record.error == ""
+
+
+def test_truncated_jpeg_fails_during_decode(tmp_path):
+    path = tmp_path / "truncated.jpg"
+    Image.new("RGB", (100, 100)).save(path, format="JPEG")
+    # Removing the end marker leaves a readable header that passes verify().
+    path.write_bytes(path.read_bytes()[:-2])
+    with Image.open(path) as image:
+        image.verify()
+
+    record = ImageValidator().validate_image(path)
+
+    assert record.valid is False
+    assert record.format_match is None
+    assert record.size_bytes == path.stat().st_size
+    assert record.error
 
 
 def test_corrupted_image(tmp_path):
