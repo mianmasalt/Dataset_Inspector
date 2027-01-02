@@ -76,7 +76,7 @@ def parse_args() -> argparse.Namespace:
         help="List of image file extensions to consider (e.g., .jpg .png)",
     )
     parser.add_argument(
-        "--log-level",
+        "--log_level",
         choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
         default=argparse.SUPPRESS,
         help="Logging level",
