@@ -119,7 +119,7 @@ def validate_config(config):
     outputs = config["outputs"]
     recursive = config["recursive"]
 
-    if not isinstance(root, str) or not root:
+    if not isinstance(root, str) or not Path(root).exists() or not Path(root).is_dir():
         raise DatasetPathError("Invalid dataset_root in configuration.")
 
     if not isinstance(outputs, str) or not outputs.strip():

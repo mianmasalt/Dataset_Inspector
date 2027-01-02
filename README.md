@@ -18,57 +18,56 @@ datasets before training computer vision models.
 
 Clone the repository:
 
-'''bash
+```bash
 git clone https://github.com/mianmasalt/Dataset_Inspector.git
 cd Dataset_Inspector
-'''
+```
+
 
 Create a Conda environment:
 
-'''bash
+```bash
 conda create -n dataset_inspector python=3.12
 conda activate dataset_inspector
-'''
+```
 
 Install runtime dependencies:
 
-'''bash
-python -m pip install -r requirements.txt
-'''
+```bash
+python -m pip install -r requirement.txt
+```
 
 ## Quick Start
 
-Prepare an image dataset and run:
+Generate a small demonstration dataset:
 
-'''bash
-python main.py --root ./data
-'''
+```bash (only run once)
 
-Scan only the top-level directory:
+python examples/create_sample_dataset.py
+```
 
-'''bash
-python main.py --root ./data --no-recursive
-'''
-
-Scan selected image extensions:
-
-'''bash
-python main.py --root ./data --extensions .jpg .png
-'''
-
-Display all available options:
+Run the inspection:
 
 ```bash
-python main.py --help
+python main.py --root ./test_data/demo
 ```
+
+Expected results:
+
+| Metric | Value |
+|---|---:|
+| Total images | 5 |
+| Valid images | 4 |
+| Invalid images | 1 |
+| Valid rate | 80% |
 
 ## Configuration
 
 The default ocnfiguration is stored in
 'configs/default.yaml'
 
-'''yaml
-dataset_rooot: "./data"
+```yaml
+dataset_root: "./data"
 
 extensions:
     - ".jpg"
@@ -82,7 +81,7 @@ recursive: true
 log_level: "INFO"
 experiment_name: null
 outputs: "./outputs"
-'''
+```
 
 Configuration priority, from highest to lowest:
 

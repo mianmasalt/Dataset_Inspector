@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_inspection(
-    config: dict[str,Any],
+    config: dict[str, Any],
     output_dir: str | Path,
 ) -> None:
     """Scan the dataset and write per-file CSV details and a JSON summary.
