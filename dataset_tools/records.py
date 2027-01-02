@@ -23,9 +23,9 @@ class ImageRecord:
     """
 
     path: str
-    extension:str | None = None
+    extension: str | None = None
     format: str | None = None
-    format_match: bool | None =None
+    format_match: bool | None = None
     width: int | None = None
     height: int | None = None
     mode: str | None = None

@@ -1,0 +1,9 @@
+[run]
+omit =
+    tests/*
+    examples/*
+    .venv/*
+    venv/*
+
+[report]
+show_missing = True

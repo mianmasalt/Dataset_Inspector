@@ -17,16 +17,16 @@ class ImageValidator:
     """
 
     FORMAT_MAPPING = {
-    ".jpg": "JPEG",
-    ".jpeg": "JPEG",
-    ".png": "PNG",
-    ".bmp": "BMP",
-    ".tif": "TIFF",
-    ".tiff": "TIFF",
-    ".gif": "GIF",
-    ".webp": "WEBP",
-    ".jpe":"JPEG",
-}
+        ".jpg": "JPEG",
+        ".jpeg": "JPEG",
+        ".png": "PNG",
+        ".bmp": "BMP",
+        ".tif": "TIFF",
+        ".tiff": "TIFF",
+        ".gif": "GIF",
+        ".webp": "WEBP",
+        ".jpe": "JPEG",
+    }
 
     def validate_image(self, file: str | Path) -> ImageRecord:
         """Verify an image with Pillow, then reopen it to decode the first frame.
@@ -45,15 +45,19 @@ class ImageValidator:
         """
         file = Path(file)
         size_bytes = None
-        image_extension=file.suffix.lower()
+        image_extension = file.suffix.lower()
         try:
             size_bytes = Path(file).stat().st_size
 
             with Image.open(file) as img:
                 width, height = img.size
                 image_format = img.format
-                expected_format=self.FORMAT_MAPPING.get(image_extension)
-                image_format_match=(image_format==expected_format if expected_format is not None else None)
+                expected_format = self.FORMAT_MAPPING.get(image_extension)
+                image_format_match = (
+                    image_format == expected_format
+                    if expected_format is not None
+                    else None
+                )
                 mode = img.mode
                 img.verify()
 
@@ -73,4 +77,9 @@ class ImageValidator:
             )
 
         except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
-            return ImageRecord(path=str(file), extension=image_extension,size_bytes=size_bytes, error=str(e))
+            return ImageRecord(
+                path=str(file),
+                extension=image_extension,
+                size_bytes=size_bytes,
+                error=str(e),
+            )

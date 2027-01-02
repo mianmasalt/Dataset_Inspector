@@ -103,7 +103,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def validate_config(config):
-    """Check the merged settings without accessing the filesystem.
+    """Check the merged settings and make dataset_root absolute in place.
 
     Args:
         config (dict): All required settings, including a nonempty experiment
@@ -111,7 +111,7 @@ def validate_config(config):
 
     Raises:
         KeyError: If a required setting is missing.
-        DatasetPathError: If dataset_root is not a nonempty string.
+        DatasetPathError: If dataset_root is blank or not a directory.
         OutputsPathError: If the output directory setting or name is invalid.
         ValueError: If the recursion flag, extensions, or log level are invalid.
     """
@@ -119,8 +119,14 @@ def validate_config(config):
     outputs = config["outputs"]
     recursive = config["recursive"]
 
-    if not isinstance(root, str) or not root:
+    if not isinstance(root, str) or not root.strip():
         raise DatasetPathError("Invalid dataset_root in configuration.")
+
+    dataset_root = Path(root).expanduser()
+    if not dataset_root.is_absolute():
+        dataset_root = BASE_DIR / dataset_root
+    if not dataset_root.is_dir():
+        raise DatasetPathError(f"Invalid dataset_root in configuration: {dataset_root}")
 
     if not isinstance(outputs, str) or not outputs.strip():
         raise OutputsPathError("Invalid outputs in configuration.")
@@ -154,6 +160,8 @@ def validate_config(config):
         raise ValueError(
             "Invalid log_level in configuration. Must be one of: DEBUG, INFO, WARNING, ERROR, CRITICAL"
         )
+
+    config["dataset_root"] = str(dataset_root)
 
 
 def get_config():
@@ -195,17 +203,6 @@ def get_config():
         config["experiment_name"] = datetime.now().strftime("%Y%m%d_%H_%M%S_%f")
 
     validate_config(config)
-
-    dataset_root = Path(config["dataset_root"]).expanduser()
-
-    if not dataset_root.is_absolute():
-        dataset_root = BASE_DIR / dataset_root
-
-    config.update(
-        {
-            "dataset_root": str(dataset_root),
-        }
-    )
     return config
 
 
