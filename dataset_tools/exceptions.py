@@ -1,14 +1,14 @@
 class DatasetInspectorError(Exception):
-    """Base exception for dataset inspection errors."""
-
+    """Base class for exceptions in this module."""
+    pass
 
 class DatasetPathError(DatasetInspectorError):
-    """Indicate an invalid dataset root or a missing dataset directory."""
-
+    """Exception raised for errors in the dataset path."""
+    pass
 
 class ImageValidationError(DatasetInspectorError):
-    """Represent a failure to validate an image."""
-
+    """Exception raised for errors in image validation."""
+    pass
 
 class OutputsPathError(DatasetInspectorError):
-    """Indicate an invalid output directory setting or experiment name."""
+    pass
